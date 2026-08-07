@@ -69,16 +69,16 @@ With **CognoDB Cloud** and **Cypher**:
 ### Mermaid Diagram
 ```mermaid
 graph TD
-    P[Product: Apex EV Shuttle] -->|REQUIRES| C1[Component: LiDAR Subassembly]
-    P -->|REQUIRES| C2[Component: Battery Pack]
-    C1 -->|COMPOSED_OF| C3[Component: 32-Bit MCU]
-    C3 -->|COMPOSED_OF| C4[Component: 300mm Silicon Wafer]
+    P["Product: Apex EV Shuttle"] -->|"REQUIRES"| C1["Component: LiDAR Subassembly"]
+    P -->|"REQUIRES"| C2["Component: Battery Pack"]
+    C1 -->|"COMPOSED_OF"| C3["Component: 32-Bit MCU"]
+    C3 -->|"COMPOSED_OF"| C4["Component: 300mm Silicon Wafer"]
     
-    S1[Supplier: MicroSil Foundry] -->|SUPPLIES (single_source)| C3
-    S1 -->|SUPPLIES| C4
-    S1 -->|OPERATES| F1[Facility: Hsinchu Fab 4]
+    S1["Supplier: MicroSil Foundry"] -->|"SUPPLIES (Single Source)"| C3
+    S1 -->|"SUPPLIES"| C4
+    S1 -->|"OPERATES"| F1["Facility: Hsinchu Fab 4"]
     
-    F1 -->|EXPOSED_TO| R1[DisruptionRisk: Geopolitical Strait Tension]
+    F1 -->|"EXPOSED_TO"| R1["DisruptionRisk: Geopolitical Strait Tension"]
 ```
 
 ---
