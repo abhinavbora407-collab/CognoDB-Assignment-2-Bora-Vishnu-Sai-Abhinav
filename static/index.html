@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusTrace | Supply Chain Knowledge Graph & Risk Intelligence</title>
+    <title>OmniMed Graph | Healthcare Patient Care & Clinical Intelligence</title>
     <link rel="stylesheet" href="styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,10 +14,10 @@
         <!-- Top Navbar -->
         <header class="navbar">
             <div class="nav-brand">
-                <div class="brand-logo">N</div>
+                <div class="brand-logo">O</div>
                 <div class="brand-text">
-                    <h1>NexusTrace</h1>
-                    <p>Supply Chain Knowledge Graph & Risk Intelligence</p>
+                    <h1>OmniMed Graph</h1>
+                    <p>Clinical Patient Care & Polypharmacy Risk Intelligence</p>
                 </div>
             </div>
             
@@ -28,17 +28,17 @@
                 </div>
                 <button id="seed-btn" class="btn btn-secondary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
-                    Seed Database
+                    Seed CognoDB Graph
                 </button>
             </div>
         </header>
 
-        <!-- Metrics Bar -->
+        <!-- Metrics Grid -->
         <section class="metrics-grid">
             <div class="metric-card">
-                <div class="metric-icon purple">📦</div>
+                <div class="metric-icon purple">🩺</div>
                 <div class="metric-data">
-                    <span class="metric-label">Graph Nodes</span>
+                    <span class="metric-label">Clinical Nodes</span>
                     <span id="stat-nodes" class="metric-value">--</span>
                 </div>
             </div>
@@ -46,23 +46,23 @@
             <div class="metric-card">
                 <div class="metric-icon blue">🔗</div>
                 <div class="metric-data">
-                    <span class="metric-label">Typed Relationships</span>
+                    <span class="metric-label">Care Relationships</span>
                     <span id="stat-rels" class="metric-value">--</span>
                 </div>
             </div>
 
             <div class="metric-card">
-                <div class="metric-icon orange">⚠️</div>
+                <div class="metric-icon red">💊</div>
                 <div class="metric-data">
-                    <span class="metric-label">SPOF Suppliers</span>
-                    <span id="stat-spof" class="metric-value">--</span>
+                    <span class="metric-label">Drug Contraindications</span>
+                    <span id="stat-contra" class="metric-value">--</span>
                 </div>
             </div>
 
             <div class="metric-card">
                 <div class="metric-icon green">⚡</div>
                 <div class="metric-data">
-                    <span class="metric-label">Data Layer</span>
+                    <span class="metric-label">Database Layer</span>
                     <span id="stat-layer" class="metric-value font-mono">CognoDB Cloud</span>
                 </div>
             </div>
@@ -72,15 +72,15 @@
         <nav class="nav-tabs">
             <button class="tab-btn active" data-tab="graph-view">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-                Graph Visualizer
+                Clinical Graph Visualizer
             </button>
-            <button class="tab-btn" data-tab="blast-radius">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
-                Blast Radius Simulator (Multi-Hop)
-            </button>
-            <button class="tab-btn" data-tab="spof-scanner">
+            <button class="tab-btn" data-tab="polypharmacy-scanner">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                SPOF Bottleneck Finder
+                Polypharmacy Risk Checker
+            </button>
+            <button class="tab-btn" data-tab="contact-tracing">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                Epidemic Contact Tracing (Multi-Hop)
             </button>
             <button class="tab-btn" data-tab="cypher-explorer">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
@@ -91,18 +91,18 @@
         <!-- Main Content Sections -->
         <main class="content-body">
 
-            <!-- Tab 1: Graph Visualizer -->
+            <!-- Tab 1: Clinical Graph Visualizer -->
             <section id="graph-view" class="tab-content active">
                 <div class="view-layout">
                     <div class="canvas-container">
                         <div class="canvas-header">
-                            <h3>Supply Chain Topology Map</h3>
+                            <h3>Patient Care Network Map</h3>
                             <div class="legend-bar">
-                                <span class="legend-item"><span class="legend-color purple"></span> Product</span>
-                                <span class="legend-item"><span class="legend-color blue"></span> Component</span>
-                                <span class="legend-item"><span class="legend-color green"></span> Supplier</span>
+                                <span class="legend-item"><span class="legend-color purple"></span> Patient</span>
+                                <span class="legend-item"><span class="legend-color blue"></span> Condition</span>
+                                <span class="legend-item"><span class="legend-color red"></span> Medication</span>
+                                <span class="legend-item"><span class="legend-color green"></span> Doctor</span>
                                 <span class="legend-item"><span class="legend-color orange"></span> Facility</span>
-                                <span class="legend-item"><span class="legend-color red"></span> Risk</span>
                             </div>
                         </div>
                         <div id="graph-canvas" class="canvas-view"></div>
@@ -111,70 +111,78 @@
                     <!-- Inspector Panel -->
                     <div class="inspector-panel">
                         <div class="panel-header">
-                            <h3>Node Inspector</h3>
+                            <h3>Clinical Node Inspector</h3>
                         </div>
                         <div id="inspector-body" class="panel-body">
                             <div class="empty-state">
-                                <div class="empty-icon">🔍</div>
-                                <p>Click any node in the graph map to inspect properties, tier dependencies, and exposure risks.</p>
+                                <div class="empty-icon">🏥</div>
+                                <p>Click any node in the patient care map to inspect properties, diagnoses, and prescriptions.</p>
                             </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- Tab 2: Blast Radius Simulator -->
-            <section id="blast-radius" class="tab-content">
+            <!-- Tab 2: Polypharmacy Risk Checker -->
+            <section id="polypharmacy-scanner" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Polypharmacy Adverse Contraindication Analysis</h3>
+                        <p class="text-muted">Scans patient prescription graphs to detect multi-drug interactions across different specialist prescriptions in Cypher.</p>
+                    </div>
+
+                    <div class="sim-controls mb-4">
+                        <label for="patient-select">Select Patient:</label>
+                        <select id="patient-select" class="form-select">
+                            <option value="PAT-101">Eleanor Vance (Age 68 - Warfarin + Aspirin + Metformin)</option>
+                            <option value="PAT-103">Sophia Rodriguez (Age 72 - Warfarin + Lisinopril)</option>
+                            <option value="PAT-104">Arthur Pendelton (Age 59 - Paxlovid + Antiviral)</option>
+                        </select>
+                        <button id="run-poly-btn" class="btn btn-primary">Run Polypharmacy Check</button>
+                    </div>
+
+                    <div id="poly-results-container">
+                        <div class="loading-spinner">Select patient and run check...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Tab 3: Contact Tracing Simulator -->
+            <section id="contact-tracing" class="tab-content">
                 <div class="simulator-header">
                     <div class="sim-controls">
-                        <label for="disruption-select">Select Disruptive Trigger Node:</label>
-                        <select id="disruption-select" class="form-select">
-                            <option value="SUPP-D">Supplier: MicroSil Silicon Foundry (Taiwan - MCU/Wafer)</option>
-                            <option value="SUPP-A">Supplier: OptiVision Photonics Ltd (Taiwan - LiDAR)</option>
-                            <option value="SUPP-B">Supplier: Voltaic Power Systems (S. Korea - Battery Pack)</option>
-                            <option value="FAC-1">Facility: Hsinchu Science Park Fab 4 (Taiwan)</option>
-                            <option value="RISK-01">Risk: Geopolitical Strait Tension (Taiwan)</option>
+                        <label for="outbreak-select">Select Outbreak Risk / Exposure Source:</label>
+                        <select id="outbreak-select" class="form-select">
+                            <option value="RISK-101">Outbreak: SARS-Cov-3 Airborne Strain (Level 4)</option>
+                            <option value="RISK-102">Outbreak: Multi-Drug Resistant Candida Auris</option>
                         </select>
-                        <button id="run-sim-btn" class="btn btn-primary">Run Multi-Hop Traversal</button>
+                        <button id="run-trace-btn" class="btn btn-primary">Run 1..5 Hop Exposure Trace</button>
                     </div>
                 </div>
 
                 <div class="sim-results-grid">
                     <div class="card result-card">
-                        <h4>Impact Summary</h4>
+                        <h4>Epidemiological Impact</h4>
                         <div class="sim-stat">
-                            <span class="sim-label">Downstream Nodes Impacted</span>
-                            <span id="sim-impact-count" class="sim-val">--</span>
+                            <span class="sim-label">Exposed Entities & Patients</span>
+                            <span id="trace-impact-count" class="sim-val">--</span>
                         </div>
                         <div class="sim-stat">
-                            <span class="sim-label">Max Traversal Depth</span>
-                            <span id="sim-depth" class="sim-val">3 Hops</span>
+                            <span class="sim-label">Max Exposure Depth</span>
+                            <span id="trace-depth" class="sim-val">3 Hops</span>
                         </div>
                     </div>
 
                     <div class="card code-card">
                         <h4>Executed Parameterized Cypher Query</h4>
-                        <pre><code id="sim-cypher-code" class="language-cypher">-- Select node and run simulation...</code></pre>
+                        <pre><code id="trace-cypher-code" class="language-cypher">-- Select outbreak risk and run trace...</code></pre>
                     </div>
                 </div>
 
                 <div class="impacted-list-card card">
-                    <h4>Impacted Downstream Subassemblies & Finished Products</h4>
-                    <div id="impacted-table-container">
-                        <p class="text-muted">Click "Run Multi-Hop Traversal" to simulate downstream impact.</p>
-                    </div>
-                </div>
-            </section>
-
-            <!-- Tab 3: SPOF Bottleneck Finder -->
-            <section id="spof-scanner" class="tab-content">
-                <div class="card">
-                    <div class="card-header">
-                        <h3>Single Point of Failure (SPOF) Analysis</h3>
-                        <p class="text-muted">Discovers critical suppliers providing single-sourced components with zero alternative backup suppliers across finished product lines.</p>
-                    </div>
-                    <div id="spof-table-container">
-                        <div class="loading-spinner">Loading SPOF analysis...</div>
+                    <h4>Exposed Care Facilities, Patients & Clinical Staff</h4>
+                    <div id="trace-table-container">
+                        <p class="text-muted">Click "Run 1..5 Hop Exposure Trace" to analyze transmission path.</p>
                     </div>
                 </div>
             </section>

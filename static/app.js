@@ -1,13 +1,12 @@
 document.addEventListener("DOMContentLoaded", () => {
-    // 1. Initial State & Elements
     initTabs();
     fetchStats();
     loadGraph();
-    loadSpofData();
     loadCypherQueries();
 
     document.getElementById("seed-btn").addEventListener("click", handleSeed);
-    document.getElementById("run-sim-btn").addEventListener("click", runBlastRadiusSimulation);
+    document.getElementById("run-poly-btn").addEventListener("click", runPolypharmacyCheck);
+    document.getElementById("run-trace-btn").addEventListener("click", runContactTrace);
 });
 
 // Tab Switching Logic
@@ -25,7 +24,7 @@ function initTabs() {
     });
 }
 
-// Fetch Stats & Health
+// Fetch Clinical Stats
 async function fetchStats() {
     try {
         const res = await fetch("/api/stats");
@@ -33,7 +32,7 @@ async function fetchStats() {
         
         document.getElementById("stat-nodes").textContent = data.nodes;
         document.getElementById("stat-rels").textContent = data.relationships;
-        document.getElementById("stat-spof").textContent = data.spof_suppliers;
+        document.getElementById("stat-contra").textContent = data.contraindications;
         document.getElementById("stat-layer").textContent = data.database;
         
         const pill = document.getElementById("db-status-pill");
@@ -44,14 +43,14 @@ async function fetchStats() {
             statusText.textContent = "CognoDB Cloud (Connected)";
         } else {
             pill.className = "status-pill offline";
-            statusText.textContent = "CognoDB Cloud (Mock Resilient Mode)";
+            statusText.textContent = "CognoDB Cloud (Fallback Mode)";
         }
     } catch (e) {
         console.error("Error fetching stats:", e);
     }
 }
 
-// Interactive Graph Canvas Engine
+// Interactive Clinical Graph Canvas Engine
 let graphData = { nodes: [], edges: [] };
 let selectedNode = null;
 
@@ -67,7 +66,7 @@ async function loadGraph() {
 
 function renderCanvasGraph(data) {
     const container = document.getElementById("graph-canvas");
-    container.innerHTML = ""; // Clear
+    container.innerHTML = "";
     
     const width = container.clientWidth || 800;
     const height = container.clientHeight || 520;
@@ -81,23 +80,22 @@ function renderCanvasGraph(data) {
 
     // Colors mapping
     const colorMap = {
-        "Product": "#a855f7",
-        "Component": "#3b82f6",
-        "Supplier": "#10b981",
+        "Patient": "#a855f7",
+        "Condition": "#3b82f6",
+        "Medication": "#ef4444",
+        "Doctor": "#10b981",
         "Facility": "#f59e0b",
-        "DisruptionRisk": "#ef4444"
+        "OutbreakRisk": "#06b6d4"
     };
 
-    // Calculate positions
+    // Radial layout calculation
     const nodes = data.nodes.map((n, idx) => {
         const angle = (idx / data.nodes.length) * 2 * Math.PI;
-        const radius = 160 + (idx % 3) * 60;
+        const radius = 160 + (idx % 3) * 55;
         return {
             ...n,
             x: width / 2 + radius * Math.cos(angle),
-            y: height / 2 + radius * Math.sin(angle),
-            vx: 0,
-            vy: 0
+            y: height / 2 + radius * Math.sin(angle)
         };
     });
 
@@ -113,7 +111,7 @@ function renderCanvasGraph(data) {
     function draw() {
         ctx.clearRect(0, 0, width, height);
 
-        // Draw Edges
+        // Draw Relationships
         ctx.lineWidth = 1;
         ctx.strokeStyle = "rgba(255, 255, 255, 0.15)";
         edges.forEach(e => {
@@ -123,7 +121,7 @@ function renderCanvasGraph(data) {
             ctx.stroke();
         });
 
-        // Draw Nodes
+        // Draw Clinical Nodes
         nodes.forEach(n => {
             ctx.beginPath();
             ctx.arc(n.x, n.y, 14, 0, 2 * Math.PI);
@@ -139,13 +137,13 @@ function renderCanvasGraph(data) {
             ctx.fillStyle = "#e2e8f0";
             ctx.font = "11px Inter";
             ctx.textAlign = "center";
-            ctx.fillText(n.name.length > 16 ? n.name.substring(0, 14) + "..." : n.name, n.x, n.y + 26);
+            ctx.fillText(n.name.length > 18 ? n.name.substring(0, 16) + "..." : n.name, n.x, n.y + 26);
         });
     }
 
     draw();
 
-    // Click inspection
+    // Node inspection click event
     canvas.addEventListener("click", (evt) => {
         const rect = canvas.getBoundingClientRect();
         const mouseX = evt.clientX - rect.left;
@@ -169,11 +167,11 @@ function inspectNode(node) {
     const body = document.getElementById("inspector-body");
     let html = `
         <div class="prop-group">
-            <span class="prop-label">Node ID</span>
+            <span class="prop-label">Entity ID</span>
             <span class="prop-val font-mono">${node.id}</span>
         </div>
         <div class="prop-group">
-            <span class="prop-label">Type / Label</span>
+            <span class="prop-label">Clinical Type</span>
             <span class="prop-val">${node.label}</span>
         </div>
         <div class="prop-group">
@@ -183,7 +181,7 @@ function inspectNode(node) {
     `;
 
     for (let key in node) {
-        if (!["id", "label", "name", "x", "y", "vx", "vy"].includes(key)) {
+        if (!["id", "label", "name", "x", "y"].includes(key)) {
             html += `
                 <div class="prop-group">
                     <span class="prop-label">${key.replace("_", " ")}</span>
@@ -196,21 +194,16 @@ function inspectNode(node) {
     body.innerHTML = html;
 }
 
-// Multi-Hop Blast Radius Simulation
-async function runBlastRadiusSimulation() {
-    const select = document.getElementById("disruption-select");
-    const nodeId = select.value;
-
+// Polypharmacy Risk Checker
+async function runPolypharmacyCheck() {
+    const patientId = document.getElementById("patient-select").value;
     try {
-        const res = await fetch(`/api/blast-radius?node_id=${nodeId}`);
+        const res = await fetch(`/api/polypharmacy-check?patient_id=${patientId}`);
         const data = await res.json();
 
-        document.getElementById("sim-impact-count").textContent = data.impacted_count;
-        document.getElementById("sim-cypher-code").textContent = data.cypher_query;
-
-        const container = document.getElementById("impacted-table-container");
-        if (data.impacted_nodes.length === 0) {
-            container.innerHTML = `<p class="text-muted">No downstream nodes affected.</p>`;
+        const container = document.getElementById("poly-results-container");
+        if (data.alerts.length === 0) {
+            container.innerHTML = `<p class="text-muted">No adverse drug-drug contraindications detected for this patient.</p>`;
             return;
         }
 
@@ -218,20 +211,69 @@ async function runBlastRadiusSimulation() {
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Node ID</th>
-                        <th>Type</th>
-                        <th>Name</th>
-                        <th>Traversal Distance</th>
+                        <th>Patient</th>
+                        <th>Prescribed Drug 1</th>
+                        <th>Prescribed Drug 2</th>
+                        <th>Adverse Risk Hazard</th>
+                        <th>Contraindication Score</th>
                     </tr>
                 </thead>
                 <tbody>
         `;
 
-        data.impacted_nodes.forEach(item => {
+        data.alerts.forEach(item => {
+            html += `
+                <tr>
+                    <td><strong>${item.patient}</strong></td>
+                    <td class="font-mono">${item.drug1}</td>
+                    <td class="font-mono">${item.drug2}</td>
+                    <td><span class="badge badge-critical">${item.risk}</span></td>
+                    <td><strong>${item.score} / 10</strong></td>
+                </tr>
+            `;
+        });
+
+        html += `</tbody></table>`;
+        container.innerHTML = html;
+    } catch (e) {
+        console.error("Error running polypharmacy check:", e);
+    }
+}
+
+// Multi-Hop Contact Tracing
+async function runContactTrace() {
+    const riskId = document.getElementById("outbreak-select").value;
+    try {
+        const res = await fetch(`/api/contact-trace?risk_id=${riskId}`);
+        const data = await res.json();
+
+        document.getElementById("trace-impact-count").textContent = data.exposed_count;
+        document.getElementById("trace-cypher-code").textContent = data.cypher_query;
+
+        const container = document.getElementById("trace-table-container");
+        if (data.exposed_nodes.length === 0) {
+            container.innerHTML = `<p class="text-muted">No downstream exposure paths found.</p>`;
+            return;
+        }
+
+        let html = `
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Entity ID</th>
+                        <th>Type</th>
+                        <th>Name</th>
+                        <th>Exposure Traversal Distance</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+
+        data.exposed_nodes.forEach(item => {
             html += `
                 <tr>
                     <td class="font-mono">${item.id}</td>
-                    <td><span class="badge ${item.label === 'Product' ? 'badge-critical' : 'badge-high'}">${item.label}</span></td>
+                    <td><span class="badge ${item.label === 'Patient' ? 'badge-critical' : 'badge-high'}">${item.label}</span></td>
                     <td>${item.name}</td>
                     <td><strong>${item.distance} Hop(s)</strong></td>
                 </tr>
@@ -241,45 +283,7 @@ async function runBlastRadiusSimulation() {
         html += `</tbody></table>`;
         container.innerHTML = html;
     } catch (e) {
-        console.error("Error running simulation:", e);
-    }
-}
-
-// SPOF Scanner
-async function loadSpofData() {
-    try {
-        const res = await fetch("/api/spof");
-        const data = await res.json();
-
-        const container = document.getElementById("spof-table-container");
-        let html = `
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>Single-Source Supplier</th>
-                        <th>Country</th>
-                        <th>Bottleneck Component</th>
-                        <th>Exposed Products</th>
-                    </tr>
-                </thead>
-                <tbody>
-        `;
-
-        data.spofs.forEach(row => {
-            html += `
-                <tr>
-                    <td><strong>${row.supplier}</strong></td>
-                    <td>${row.country}</td>
-                    <td><span class="badge badge-critical">${row.bottleneck_component}</span></td>
-                    <td>${row.impacted_products} Products</td>
-                </tr>
-            `;
-        });
-
-        html += `</tbody></table>`;
-        container.innerHTML = html;
-    } catch (e) {
-        console.error("Error loading SPOF data:", e);
+        console.error("Error running contact trace:", e);
     }
 }
 
@@ -308,7 +312,7 @@ async function loadCypherQueries() {
     }
 }
 
-// Trigger Database Seeding
+// Database Seeding Handler
 async function handleSeed() {
     const btn = document.getElementById("seed-btn");
     btn.disabled = true;
@@ -320,11 +324,10 @@ async function handleSeed() {
         alert(data.message);
         fetchStats();
         loadGraph();
-        loadSpofData();
     } catch (e) {
         alert("Seeding request failed: " + e.message);
     } finally {
         btn.disabled = false;
-        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Seed Database`;
+        btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg> Seed CognoDB Graph`;
     }
 }

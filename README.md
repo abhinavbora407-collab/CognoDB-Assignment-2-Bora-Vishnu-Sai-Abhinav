@@ -1,11 +1,11 @@
-# NexusTrace — Global Supply Chain Knowledge Graph & Risk Intelligence
+# OmniMed Graph — Clinical Patient Care & Epidemiological Intelligence Platform
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-green.svg)](https://www.python.org/)
 [![Graph DB](https://img.shields.io/badge/Database-CognoDB%20Cloud%20%2F%20Bolt-purple.svg)]()
-[![Framework](https://img.shields.io/badge/Stack-Flask%20%7C%20Neo4j%20Driver-orange.svg)]()
+[![Framework](https://img.shields.io/badge/Stack-Flask%20%7C%20Neo4j%20Driver-cyan.svg)]()
 
-**NexusTrace** is a full-stack, graph-native supply chain risk intelligence application backed by **CognoDB Cloud** (via the official Neo4j driver over the Bolt protocol). It enables supply chain architects, engineers, and risk officers to model multi-tier dependencies, discover hidden single-point-of-failure (SPOF) bottlenecks, and run instant downstream blast-radius simulations during global trade or climate disruptions.
+**OmniMed Graph** is a full-stack, clinical graph intelligence platform backed by **CognoDB Cloud** (via the official Neo4j Python driver over the Bolt protocol). It empowers physicians, clinical pharmacologists, and public health epidemiologists to analyze complex patient care pathways, detect multi-hop adverse drug-drug contraindications (polypharmacy alerts), and trace 1..5 hop disease transmission vectors during hospital outbreaks.
 
 ---
 
@@ -22,108 +22,111 @@
 
 ## 1. Use Case Overview
 
-Modern manufacturing (such as Electric Vehicles, Aerospace Avionics, and Medical Devices) relies on intricate supply networks spanning Tier-1, Tier-2, and Tier-3 suppliers across multiple continents. When a Tier-3 silicon wafer supplier in Taiwan experiences a factory fire or geopolitical tension, traditional inventory software struggles to identify which finished products 4 hops downstream will face assembly line shutdowns months later.
+Modern medical care is highly decentralized. High-risk elderly patients with chronic comorbidities (e.g., Atrial Fibrillation, Type 2 Diabetes, Chronic Kidney Disease) often receive prescriptions from multiple specialists (Cardiologists, Nephrologists, Primary Care Physicians) operating across separate health systems.
 
-**NexusTrace** solves this problem by mapping products, subassemblies, suppliers, fabrication plants, and geopolitical risk factors into an interconnected knowledge graph.
+When a specialist prescribes a new medication (e.g., Paxlovid antiviral), detecting multi-hop adverse drug interactions with existing prescriptions (e.g., Warfarin blood thinners) requires traversing the patient's entire clinical network. Furthermore, during airborne hospital outbreaks (e.g., SARS-Cov-3), tracing secondary and tertiary patient/physician exposure paths across regional care centers requires multi-hop network analysis.
+
+**OmniMed Graph** unifies patient diagnoses, specialist prescriptions, hospital admissions, drug-drug contraindications, and pathogen outbreak risks into an integrated clinical knowledge graph.
 
 ---
 
 ## 2. Why a Graph Database?
 
 ### The Relational SQL Limitation
-In a traditional relational database (RDBMS), modeling multi-tier assemblies requires recursive Common Table Expressions (CTEs) or deep `JOIN` operations across multiple tables (`products`, `components`, `bom_line_items`, `suppliers`, `supplier_facilities`, `facilities_risks`). 
+In a traditional relational database (RDBMS), detecting polypharmacy contraindications or contact exposure paths requires recursive Common Table Expressions (CTEs) or deep `JOIN` operations across multiple tables (`patients`, `diagnoses`, `prescriptions`, `medications`, `drug_interactions`, `admissions`, `doctors`, `facilities`, `outbreak_exposures`).
 
-As supply chain depth increases (4 to 6 hops):
-1. **Computational Cost**: SQL `JOIN`s explode exponentially in runtime ($O(N^k)$ where $k$ is hop depth).
-2. **Code Complexity**: SQL recursive CTE queries become unreadable and brittle to maintain.
-3. **Rigid Schema**: Adding new relationship attributes (e.g., `lead_time_days`, `single_source`, `impact_delay_weeks`) requires schema migrations across multiple join tables.
+As care path depth increases (3 to 5 hops):
+1. **Exponential Performance Degradation**: SQL `JOIN` performance drops exponentially ($O(N^k)$) as prescription count grows.
+2. **Brittle SQL Code**: Writing multi-hop recursive JOINs to discover contraindications across N prescribed medications requires unmaintainable SQL queries.
+3. **Rigid Schema Evolution**: Adding clinical attributes (e.g., `black_box_warning`, `contraindication_score`, `containment_level`) requires altering multiple relational junction tables.
 
 ### The Graph Database Advantage
 With **CognoDB Cloud** and **Cypher**:
-1. **Index-Free Adjacency**: Traversal from a disrupted facility to finished products follows direct memory pointers in $O(k)$ linear time, regardless of graph size.
-2. **Expressive Multi-Hop Syntax**: A 4-hop downstream dependency search is written cleanly in a single line of Cypher:
+1. **Index-Free Adjacency**: Traversal from a patient to prescribed medications and adverse interaction targets follows direct memory pointers in $O(k)$ linear time.
+2. **Expressive Multi-Hop Cypher**: A multi-hop polypharmacy contraindication scan is written cleanly in a single line of Cypher:
    ```cypher
-   MATCH path = (s:Supplier {id: $supplierId})-[r:SUPPLIES|COMPOSED_OF|REQUIRES*1..5]->(p:Product)
-   RETURN p.name AS impactedProduct, length(path) AS supply_chain_depth
+   MATCH (p:Patient {id: $patient_id})-[:PRESCRIBED]->(m1:Medication)-[r:INTERACTS_WITH]->(m2:Medication)<-[:PRESCRIBED]-(p)
+   RETURN p.name AS patient, m1.name AS drug1, m2.name AS drug2, r.severity AS risk, r.contraindication_score AS score
+   ORDER BY score DESC
    ```
-3. **Natural Domain Alignment**: Nodes represent physical entities (`Product`, `Component`, `Supplier`, `Facility`, `Risk`), and relationships explicitly define operational dependencies (`REQUIRES`, `COMPOSED_OF`, `SUPPLIES`, `OPERATES`, `EXPOSED_TO`).
+3. **Natural Domain Alignment**: Nodes represent clinical entities (`Patient`, `Condition`, `Medication`, `Doctor`, `Facility`, `OutbreakRisk`), and relationships explicitly define care connections (`DIAGNOSED_WITH`, `PRESCRIBED`, `TREATED_BY`, `ADMITTED_TO`, `INTERACTS_WITH`, `EXPOSED_TO`).
 
 ---
 
 ## 3. Graph Data Model
 
 ### Node Labels
-- `Product`: Finished goods generated for market (`id`, `name`, `category`, `annual_revenue_usd`).
-- `Component`: Subassemblies, microcontrollers, and raw materials (`id`, `name`, `criticality`).
-- `Supplier`: Manufacturing partners across supply tiers (`id`, `name`, `tier`, `country`, `reliability_score`).
-- `Facility`: Physical fabrication plants and refineries (`id`, `name`, `facility_type`, `city`, `country`).
-- `DisruptionRisk`: Regional or climate risk factors (`id`, `risk_type`, `severity`, `probability`).
+- `Patient`: Individuals receiving medical care (`id`, `name`, `age`, `blood_type`, `risk_level`).
+- `Condition`: Medical diagnoses & ICD-10 codes (`id`, `name`, `icd10_code`, `severity`).
+- `Medication`: Pharmaceuticals & drug classes (`id`, `name`, `class`, `black_box_warning`).
+- `Doctor`: Healthcare specialists (`id`, `name`, `specialty`, `hospital_affiliation`).
+- `Facility`: Hospitals, clinics, and quarantine units (`id`, `name`, `facility_type`, `city`, `containment_level`).
+- `OutbreakRisk`: Infectious pathogens & alert levels (`id`, `pathogen_type`, `contagion_rate`, `alert_level`).
 
 ### Relationship Types
-- `(:Product)-[:REQUIRES]->(:Component)`
-- `(:Component)-[:COMPOSED_OF]->(:Component)`
-- `(:Supplier)-[:SUPPLIES]->(:Component)`
-- `(:Supplier)-[:OPERATES]->(:Facility)`
-- `(:Facility)-[:EXPOSED_TO]->(:DisruptionRisk)`
+- `(:Patient)-[:DIAGNOSED_WITH]->(:Condition)`
+- `(:Patient)-[:PRESCRIBED]->(:Medication)`
+- `(:Patient)-[:TREATED_BY]->(:Doctor)`
+- `(:Patient)-[:ADMITTED_TO]->(:Facility)`
+- `(:Medication)-[:INTERACTS_WITH]->(:Medication)`
+- `(:Facility)-[:EXPOSED_TO]->(:OutbreakRisk)`
 
 ### Mermaid Diagram
 ```mermaid
 graph TD
-    P["Product: Apex EV Shuttle"] -->|"REQUIRES"| C1["Component: LiDAR Subassembly"]
-    P -->|"REQUIRES"| C2["Component: Battery Pack"]
-    C1 -->|"COMPOSED_OF"| C3["Component: 32-Bit MCU"]
-    C3 -->|"COMPOSED_OF"| C4["Component: 300mm Silicon Wafer"]
+    P1["Patient: Eleanor Vance (Age 68)"] -->|"DIAGNOSED_WITH"| C1["Condition: Atrial Fibrillation"]
+    P1 -->|"PRESCRIBED"| M1["Medication: Warfarin Sodium"]
+    P1 -->|"PRESCRIBED"| M2["Medication: Aspirin 81mg"]
+    P1 -->|"TREATED_BY"| D1["Doctor: Dr. Aris Thorne (Cardiology)"]
+    P1 -->|"ADMITTED_TO"| F1["Facility: Metropolitan Heart ICU"]
     
-    S1["Supplier: MicroSil Foundry"] -->|"SUPPLIES (Single Source)"| C3
-    S1 -->|"SUPPLIES"| C4
-    S1 -->|"OPERATES"| F1["Facility: Hsinchu Fab 4"]
-    
-    F1 -->|"EXPOSED_TO"| R1["DisruptionRisk: Geopolitical Strait Tension"]
+    M1 -->|"INTERACTS_WITH (Severe Bleeding)"| M2
+    F1 -->|"EXPOSED_TO"| R1["OutbreakRisk: SARS-Cov-3 Airborne"]
 ```
 
 ---
 
 ## 4. Core Parameterized Cypher Queries
 
-All database interactions in NexusTrace utilize **parameterized Cypher queries** via the official Neo4j Python driver to ensure query plan caching, optimal execution, and zero SQL/Cypher injection vulnerability.
+All database queries in OmniMed Graph use **parameterized Cypher** via the official Neo4j Python driver to guarantee query plan caching and zero injection vulnerability.
 
-### 1. Multi-Hop Downstream Blast Radius Traversal (1..5 Hops)
-Traces all downstream components and finished products affected when a supplier or facility experiences disruption.
+### 1. Polypharmacy Adverse Drug Contraindication Search
+Scans a patient's prescription graph for multi-drug interactions across specialty prescriptions.
 ```cypher
-MATCH path = (s {id: $node_id})-[r:SUPPLIES|OPERATES|EXPOSED_TO|COMPOSED_OF|REQUIRES*1..5]->(impacted)
-RETURN impacted.id AS id, labels(impacted)[0] AS label, impacted.name AS name, length(path) AS distance
-ORDER BY distance ASC
+MATCH (p:Patient {id: $patient_id})-[:PRESCRIBED]->(m1:Medication)-[r:INTERACTS_WITH]->(m2:Medication)<-[:PRESCRIBED]-(p)
+RETURN p.name AS patient, m1.name AS drug1, m2.name AS drug2, r.severity AS risk, r.contraindication_score AS score
+ORDER BY score DESC
 ```
 
-### 2. Single Point of Failure (SPOF) Detection
-Discovers critical suppliers providing single-sourced components (`single_source = true`) across active product lines.
+### 2. Epidemiological Contact Tracing & Exposure Chain (1..5 Hops)
+Traces patients, healthcare specialists, and care facilities downstream from a high-contagion outbreak.
 ```cypher
-MATCH (s:Supplier)-[r:SUPPLIES]->(c:Component)<-[:REQUIRES|COMPOSED_OF*1..3]-(p:Product)
-WHERE r.single_source = true
-RETURN s.name AS supplier, s.country AS country, c.name AS bottleneck_component, count(distinct p) AS impacted_products
-ORDER BY impacted_products DESC
+MATCH path = (r:OutbreakRisk {id: $risk_id})<-[:EXPOSED_TO]-(f:Facility)<-[:ADMITTED_TO]-(p:Patient)-[:TREATED_BY|PRESCRIBED*1..4]->(contact)
+RETURN contact.name AS exposed_entity, labels(contact)[0] AS type, length(path) AS exposure_distance
+ORDER BY exposure_distance ASC
 ```
 
-### 3. High-Severity Climate & Geopolitical Risk Exposure Path
-Identifies products connected to facilities located in high-risk zones facing severe climate or political threats.
+### 3. High-Risk Polypharmacy Patient Discovery
+Identifies elderly chronic patients ($\text{age} \ge 65$) receiving 3 or more concurrent prescriptions.
 ```cypher
-MATCH (p:Product)-[:REQUIRES|COMPOSED_OF*1..4]->(c:Component)<-[:SUPPLIES]-(s:Supplier)-[:OPERATES]->(f:Facility)-[:EXPOSED_TO]->(r:DisruptionRisk)
-WHERE r.severity IN ['High', 'Critical']
-RETURN p.name AS product, f.city AS facility_city, r.risk_type AS risk
-LIMIT 10
+MATCH (p:Patient)-[:PRESCRIBED]->(m:Medication)
+WHERE p.age >= 65
+WITH p, count(m) AS rx_count, collect(m.name) AS medications
+WHERE rx_count >= 3
+RETURN p.name AS patient, p.age AS age, rx_count, medications
 ```
 
 ---
 
 ## 5. Application Architecture & UX
 
-NexusTrace features a modern single-page web interface built with a glassmorphism design system, interactive canvas rendering, and dark mode typography:
+OmniMed Graph features a glassmorphism single-page web application:
 
-- **Interactive Canvas Graph Visualizer**: Renders the complete supply chain network topology with node selection and inspection.
-- **Blast Radius Simulator**: Interactive trigger selector running multi-hop Cypher traversals in real time.
-- **SPOF Scanner**: Highlights high-risk bottleneck suppliers.
-- **Cypher Query Inspector**: Live code viewer displaying the exact parameterized Cypher executed for each view.
-- **Resilient Fallback Mode**: If database credentials are not supplied, the app automatically switches to an in-memory mock engine to remain 100% functional.
+- **Interactive Clinical Canvas Graph**: Renders the complete patient care network topology with color-coded nodes and click-to-inspect properties.
+- **Polypharmacy Risk Checker**: Evaluates real-time adverse drug-drug interactions for selected patients.
+- **Epidemic Contact Tracing Simulator**: Computes multi-hop exposure paths during facility outbreak events.
+- **Parameterized Cypher Explorer**: Displays syntax-highlighted Cypher queries used by the application.
+- **Resilient Fallback Mode**: Automatically operates via an in-memory mock clinical engine if database credentials are not set.
 
 ---
 
@@ -145,9 +148,9 @@ python -m pip install -r requirements.txt
 
 # 3. Configure environment credentials
 cp .env.example .env
-# Edit .env with your CognoDB Cloud URI & Password
+# Edit .env with your COGNODB_URI and COGNODB_PASSWORD
 
-# 4. Seed the database with sample supply chain data
+# 4. Seed the database with clinical sample data
 python seed_data.py
 
 # 5. Start the application server
@@ -161,7 +164,7 @@ Open your browser at `http://localhost:5000` to explore the interactive applicat
 ## 7. Engineering Best Practices
 
 - **Zero Credential Leakage**: Connection details (`COGNODB_URI`, `COGNODB_PASSWORD`) are loaded strictly from `.env` environment variables and git-ignored.
-- **Strict Query Parameterization**: All queries use driver parameters (`$node_id`, `$supplierId`) rather than string concatenation.
+- **Strict Query Parameterization**: All queries use driver parameters (`$patient_id`, `$risk_id`) rather than string concatenation.
 - **Graceful Error Handling**: Resilient connection wrapper handles connection pools and network dropouts cleanly.
 
 ---
